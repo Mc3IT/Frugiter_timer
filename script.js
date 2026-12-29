@@ -64,9 +64,9 @@
       this.bottomSpan = element.querySelector('.flap-bottom span');
       this.leafTopSpan = element.querySelector('.flip-leaf-top span');
       this.leafBottomSpan = element.querySelector('.flip-leaf-bottom span');
-      this.value = String(initialValue);
+      this.value = '';
       this.animTimer = null;
-      this.setImmediate(this.value);
+      this.setImmediate(initialValue);
     }
 
     cancelAnimation() {
@@ -78,7 +78,7 @@
     }
 
     setImmediate(val) {
-      const next = String(val);
+      const next = String(val).padStart(2, '0');
       this.cancelAnimation();
       this.topSpan.textContent = next;
       this.bottomSpan.textContent = next;
@@ -88,12 +88,13 @@
     }
 
     setValue(val, immediate = false) {
-      const next = String(val);
+      const next = String(val).padStart(2, '0');
       if (immediate) {
         this.setImmediate(next);
         return;
       }
-      if (next === this.value && this.animTimer === null) return;
+      // Esce subito se la cifra non è cambiata (anche se l'animazione precedente è ancora in corso)
+      if (next === this.value) return;
 
       const prev = this.value;
       this.cancelAnimation();
@@ -127,23 +128,32 @@
   const progressShell = $('#progressShell');
   const progressFill = $('#progressFill');
 
+  let lastClockKey = '';
+
   const renderClock = (totalSec, immediate = false) => {
     const safe = Math.max(0, Math.floor(totalSec));
     const h = Math.floor(safe / 3600);
     const m = Math.floor((safe % 3600) / 60);
     const s = safe % 60;
+    const clockKey = `${h}:${m}:${s}`;
 
-    clockWrap.classList.toggle('has-hours', h > 0);
-    hhCard.setValue(pad2(h), immediate);
-    mmCard.setValue(pad2(m), immediate);
-    ssCard.setValue(pad2(s), immediate);
+    if (immediate || clockKey !== lastClockKey) {
+      lastClockKey = clockKey;
+      clockWrap.classList.toggle('has-hours', h > 0);
+      hhCard.setValue(pad2(h), immediate);
+      mmCard.setValue(pad2(m), immediate);
+      ssCard.setValue(pad2(s), immediate);
+    }
 
     const running =
       (state.mode === 'pomodoro' && state.pomo.running) ||
       (state.mode === 'timer' && state.timer.running) ||
       (state.mode === 'stopwatch' && state.sw.running);
 
-    document.title = running ? `${formatDuration(safe)} • ${BASE_TITLE}` : BASE_TITLE;
+    const nextTitle = running ? `${formatDuration(safe)} • ${BASE_TITLE}` : BASE_TITLE;
+    if (document.title !== nextTitle) {
+      document.title = nextTitle;
+    }
   };
 
   /* --------------------------------------------------------------------------
@@ -392,11 +402,10 @@
         stopTimerLoop();
         playChime();
         setTransportUI(false);
-        clockWrap.classList.remove('has-hours');
-        hhCard.setValue('00', true);
-        mmCard.setValue('00', true);
-        ssCard.setValue('00', true);
-        progressFill.style.width = '100%';
+        if (state.mode === 'timer') {
+          renderClock(0, true);
+          progressFill.style.width = '100%';
+        }
         document.title = BASE_TITLE;
         showToast('Timer terminato!');
       }
@@ -425,10 +434,7 @@
     $('#timerMinutes').value = 0;
     $('#timerSeconds').value = 0;
 
-    clockWrap.classList.remove('has-hours');
-    hhCard.setValue('00', true);
-    mmCard.setValue('00', true);
-    ssCard.setValue('00', true);
+    renderClock(0, true);
     progressFill.style.width = '0%';
     setTransportUI(false);
     document.title = BASE_TITLE;
@@ -485,10 +491,7 @@
     $('#lapsList').innerHTML = '';
     $('#lapsCount').textContent = '0';
 
-    clockWrap.classList.remove('has-hours');
-    hhCard.setValue('00', true);
-    mmCard.setValue('00', true);
-    ssCard.setValue('00', true);
+    renderClock(0, true);
     centiBadge.textContent = '.00';
     setTransportUI(false);
     document.title = BASE_TITLE;
