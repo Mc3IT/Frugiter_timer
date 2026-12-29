@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Frugiter timer</title>
+  <meta name="description" content="Frugiter timer: Pomodoro, Timer e Cronometro in stile Frutiger Aero e Liquid Glass con acquario ASCII animato e dock musicale." />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffae2b'/%3E%3Cstop offset='55%25' stop-color='%23ff6b18'/%3E%3Cstop offset='100%25' stop-color='%23ff3d5a'/%3E%3C/linearGradient%3E%3ClinearGradient id='fin' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffe66d'/%3E%3Cstop offset='100%25' stop-color='%23ff8811'/%3E%3C/linearGradient%3E%3ClinearGradient id='gloss' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.85'/%3E%3Cstop offset='100%25' stop-color='%23ffffff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='%2300b4d8' stroke='%23e0f7ff' stroke-width='2.5'/%3E%3Cpath d='M16 32 L4 18 L9 32 L4 46 Z' fill='url(%23fin)' stroke='%23fff5cc' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M26 20 Q36 8 46 21 Z' fill='url(%23fin)' stroke='%23fff5cc' stroke-width='1'/%3E%3Cpath d='M28 44 Q35 54 43 43 Z' fill='url(%23fin)' stroke='%23fff5cc' stroke-width='1'/%3E%3Cellipse cx='36' cy='32' rx='20' ry='14' fill='url(%23g)' stroke='%23ffffff' stroke-width='1.5'/%3E%3Cpath d='M28 19 Q33 32 28 45 L33 45 Q38 32 33 19 Z' fill='%23ffffff' opacity='0.92'/%3E%3Cpath d='M40 20 Q44 32 40 44 L44 43 Q48 32 44 21 Z' fill='%23ffffff' opacity='0.88'/%3E%3Cellipse cx='36' cy='23' rx='12' ry='4.5' fill='url(%23gloss)'/%3E%3Ccircle cx='49' cy='28.5' r='3.6' fill='%230f172a'/%3E%3Ccircle cx='50.2' cy='27.3' r='1.3' fill='%23ffffff'/%3E%3Ccircle cx='58' cy='15' r='2.8' fill='%23e0faff' opacity='0.85'/%3E%3Ccircle cx='53' cy='9' r='1.8' fill='%23e0faff' opacity='0.7'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-mode="pomodoro" data-phase="focus">
+  <!-- Background layers: Frutiger Aero water lighting + ASCII aquarium -->
+  <div class="water-bg" aria-hidden="true">
+    <div class="sun-glow"></div>
+    <div class="caustic-rays">
+      <div class="ray ray-1"></div>
+      <div class="ray ray-2"></div>
+      <div class="ray ray-3"></div>
+      <div class="ray ray-4"></div>
+      <div class="ray ray-5"></div>
+    </div>
+    <div class="glass-orbs">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+    </div>
+  </div>
+
+  <canvas id="aquariumCanvas" class="aquarium-canvas" aria-label="Acquario tropicale animato in ASCII"></canvas>
+
+  <!-- Main interface shell -->
+  <div class="app-shell" id="appShell">
+    <!-- Top floating Liquid Glass bar -->
+    <header class="top-bar glass-panel fadeable" aria-label="Barra principale">
+      <div class="brand-cluster">
+        <span class="brand-fish-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24">
+            <defs>
+              <linearGradient id="bfBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffd166" />
+                <stop offset="55%" stop-color="#ff7a18" />
+                <stop offset="100%" stop-color="#ff4d6d" />
+              </linearGradient>
+            </defs>
+            <path d="M9 18 L2 10 L5 18 L2 26 Z" fill="#ffe169" stroke="#fff" stroke-width="1" stroke-linejoin="round" />
+            <ellipse cx="20" cy="18" rx="12" ry="8.5" fill="url(#bfBody)" stroke="#fff" stroke-width="1.2" />
+            <path d="M16 10 Q19 18 16 26 L19 26 Q22 18 19 10 Z" fill="#fff" opacity="0.9" />
+            <ellipse cx="20" cy="13" rx="7" ry="2.6" fill="#fff" opacity="0.55" />
+            <circle cx="27" cy="16" r="2.2" fill="#0f172a" />
+            <circle cx="27.7" cy="15.3" r="0.8" fill="#fff" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-title">Frugiter timer</span>
+          <span class="brand-sub" id="statusBadge">Pronto</span>
+        </div>
+      </div>
+
+      <!-- Mode selector segmented pill -->
+      <nav class="mode-tabs" role="tablist" aria-label="Modalità timer">
+        <button type="button" class="mode-tab is-active" data-mode="pomodoro" role="tab" aria-selected="true">
+          Pomodoro
+        </button>
+        <button type="button" class="mode-tab" data-mode="timer" role="tab" aria-selected="false">
+          Timer
+        </button>
+        <button type="button" class="mode-tab" data-mode="stopwatch" role="tab" aria-selected="false">
+          Cronometro
+        </button>
+      </nav>
+
+      <!-- Utility controls -->
+      <div class="top-actions">
+        <button type="button" class="icon-pill" id="chimeToggleBtn" title="Suono notifica (chime)" aria-pressed="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </button>
+        <button type="button" class="icon-pill" id="zenToggleBtn" title="Nascondi / mostra controlli secondari (Z)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </button>
+        <button type="button" class="glass-btn compact" id="fullscreenBtn" title="Schermo intero anti-distrazione (F)">
+          <svg id="fsEnterIcon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+            <path d="M21 8V5a2 2 0 0 0-2-2h-3"></path>
+            <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+            <path d="M16 21h3a2 2 0 0 0 2-2v-3"></path>
+          </svg>
+          <svg id="fsExitIcon" class="is-hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3v3a2 2 0 0 1-2 2H3"></path>
+            <path d="M21 8h-3a2 2 0 0 1-2-2V3"></path>
+            <path d="M3 16h3a2 2 0 0 1 2 2v3"></path>
+            <path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>
+          </svg>
+          <span class="btn-label" id="fsLabel">Schermo intero</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center stage: iconic Flip-Clock in Liquid Glass / Frutiger Aero -->
+    <main class="stage">
+      <!-- Pomodoro phase sub-pills -->
+      <div class="sub-controls glass-pill-bar fadeable" id="pomodoroControls">
+        <button type="button" class="phase-pill is-active" data-phase="focus">Focus</button>
+        <button type="button" class="phase-pill" data-phase="short">Pausa breve</button>
+        <button type="button" class="phase-pill" data-phase="long">Pausa lunga</button>
+        <span class="cycle-counter" id="cycleCounter" title="Sessioni Focus completate">Cicli: 0</span>
+      </div>
+
+      <!-- Flip Clock -->
+      <section class="clock-section" aria-live="off">
+        <div class="clock-wrap" id="clockWrap">
+          <div class="flip-unit unit-hours">
+            <div class="flip-card" id="hhCard" aria-label="Ore">
+              <div class="flap flap-top"><span>00</span></div>
+              <div class="flap flap-bottom"><span>00</span></div>
+              <div class="flap-hinge"></div>
+              <div class="flip-leaf flip-leaf-top"><span>00</span></div>
+              <div class="flip-leaf flip-leaf-bottom"><span>00</span></div>
+            </div>
+            <span class="unit-label">ORE</span>
+          </div>
+
+          <div class="flip-unit unit-minutes">
+            <div class="flip-card" id="mmCard" aria-label="Minuti">
+              <div class="flap flap-top"><span>25</span></div>
+              <div class="flap flap-bottom"><span>25</span></div>
+              <div class="flap-hinge"></div>
+              <div class="flip-leaf flip-leaf-top"><span>25</span></div>
+              <div class="flip-leaf flip-leaf-bottom"><span>25</span></div>
+            </div>
+            <span class="unit-label">MIN</span>
+          </div>
+
+          <div class="flip-unit unit-seconds">
+            <div class="flip-card" id="ssCard" aria-label="Secondi">
+              <div class="flap flap-top"><span>00</span></div>
+              <div class="flap flap-bottom"><span>00</span></div>
+              <div class="flap-hinge"></div>
+              <div class="flip-leaf flip-leaf-top"><span>00</span></div>
+              <div class="flip-leaf flip-leaf-bottom"><span>00</span></div>
+            </div>
+            <span class="unit-label">SEC</span>
+          </div>
+
+          <!-- Centiseconds badge shown only in Cronometro mode -->
+          <div class="centi-badge glass-panel is-hidden" id="centiBadge" aria-label="Centesimi di secondo">.00</div>
+        </div>
+
+        <!-- Liquid progress bar (hidden in Cronometro) -->
+        <div class="progress-shell" id="progressShell" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+          <div class="progress-shine"></div>
+        </div>
+      </section>
+
+      <!-- Main transport controls -->
+      <div class="transport-bar glass-panel fadeable">
+        <button type="button" class="glass-btn primary" id="startPauseBtn">
+          <svg id="playIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+          <svg id="pauseIcon" class="is-hidden" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <rect x="6" y="4" width="4.5" height="16" rx="1.2"></rect>
+            <rect x="13.5" y="4" width="4.5" height="16" rx="1.2"></rect>
+          </svg>
+          <span id="startPauseLabel">Avvia</span>
+        </button>
+
+        <button type="button" class="glass-btn is-hidden" id="lapBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path>
+            <line x1="4" y1="22" x2="4" y2="15"></line>
+          </svg>
+          <span>Giro</span>
+        </button>
+
+        <button type="button" class="glass-btn" id="resetBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <polyline points="3 3 3 8 8 8"></polyline>
+          </svg>
+          <span>Ripristina</span>
+        </button>
+
+        <button type="button" class="glass-btn ghost is-hidden" id="skipPhaseBtn" title="Passa alla fase Pomodoro successiva">
+          <span>Salta</span>
+        </button>
+      </div>
+
+      <!-- Mode-specific settings drawers -->
+      <div class="mode-extra fadeable">
+        <!-- Pomodoro quick customization -->
+        <div class="extra-panel glass-panel" id="pomodoroSettings">
+          <div class="input-group compact">
+            <label for="pomoFocusMin">Focus (min)</label>
+            <input type="number" id="pomoFocusMin" min="1" max="180" value="25" />
+          </div>
+          <div class="input-group compact">
+            <label for="pomoShortMin">Breve (min)</label>
+            <input type="number" id="pomoShortMin" min="1" max="60" value="5" />
+          </div>
+          <div class="input-group compact">
+            <label for="pomoLongMin">Lunga (min)</label>
+            <input type="number" id="pomoLongMin" min="1" max="90" value="15" />
+          </div>
+          <label class="toggle-chip" for="pomoAutoNext">
+            <input type="checkbox" id="pomoAutoNext" checked />
+            <span>Auto-avvio fase</span>
+          </label>
+        </div>
+
+        <!-- Timer custom duration + presets -->
+        <div class="extra-panel glass-panel is-hidden" id="timerSettings">
+          <div class="timer-inputs">
+            <div class="input-group">
+              <label for="timerHours">Ore</label>
+              <input type="number" id="timerHours" min="0" max="99" value="0" />
+            </div>
+            <span class="colon-sep">:</span>
+            <div class="input-group">
+              <label for="timerMinutes">Minuti</label>
+              <input type="number" id="timerMinutes" min="0" max="999" value="10" />
+            </div>
+            <span class="colon-sep">:</span>
+            <div class="input-group">
+              <label for="timerSeconds">Secondi</label>
+              <input type="number" id="timerSeconds" min="0" max="999" value="0" />
+            </div>
+            <button type="button" class="glass-btn compact" id="applyTimerBtn">Imposta</button>
+          </div>
+          <div class="preset-row" aria-label="Preset rapidi timer">
+            <button type="button" class="preset-chip" data-sec="60">1m</button>
+            <button type="button" class="preset-chip" data-sec="300">5m</button>
+            <button type="button" class="preset-chip" data-sec="600">10m</button>
+            <button type="button" class="preset-chip" data-sec="1500">25m</button>
+            <button type="button" class="preset-chip" data-sec="2700">45m</button>
+            <button type="button" class="preset-chip" data-sec="3600">1h</button>
+            <button type="button" class="preset-chip" data-sec="5400">1h 30m</button>
+            <button type="button" class="preset-chip" data-sec="7200">2h</button>
+          </div>
+        </div>
+
+        <!-- Stopwatch laps -->
+        <div class="extra-panel glass-panel is-hidden" id="stopwatchLapsPanel">
+          <div class="laps-header">
+            <span>Giri registrati</span>
+            <span id="lapsCount">0</span>
+          </div>
+          <ol class="laps-list" id="lapsList"></ol>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Music Dock (Ambient Aqua + Spotify + Local files) -->
+    <section class="music-dock glass-panel fadeable" id="musicDock" aria-label="Lettore musicale">
+      <div class="dock-header">
+        <div class="dock-mini-controls">
+          <button type="button" class="dock-play-btn" id="dockQuickPlayBtn" title="Play / Stop sorgente attiva">
+            <svg id="dockPlayIcon" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <polygon points="7,4 20,12 7,20"></polygon>
+            </svg>
+            <svg id="dockStopIcon" class="is-hidden" viewBox="0 0 24 24" width="15" height="15" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            </svg>
+          </button>
+          <div class="dock-now-playing">
+            <span class="dock-title" id="dockTrackTitle">Ambient: Acquario Zen</span>
+            <span class="dock-sub" id="dockTrackSub">In pausa</span>
+          </div>
+        </div>
+
+        <div class="dock-right">
+          <label class="volume-wrap" title="Volume">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="0.55" />
+          </label>
+          <button type="button" class="glass-btn compact" id="dockExpandBtn" aria-expanded="false" aria-controls="dockBody">
+            <span id="dockExpandLabel">Musica</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="18 15 12 9 6 15"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="dock-body is-hidden" id="dockBody">
+        <div class="source-tabs" role="tablist" aria-label="Sorgente musicale">
+          <button type="button" class="source-tab is-active" data-source="ambient" role="tab" aria-selected="true">Acqua Ambient</button>
+          <button type="button" class="source-tab" data-source="spotify" role="tab" aria-selected="false">Spotify</button>
+          <button type="button" class="source-tab" data-source="local" role="tab" aria-selected="false">File Locali</button>
+        </div>
+
+        <!-- Source 1: Web Audio Ambient -->
+        <div class="source-panel" id="panelAmbient">
+          <div class="ambient-grid">
+            <button type="button" class="ambient-chip is-active" data-scene="aqua">Acquario Zen</button>
+            <button type="button" class="ambient-chip" data-scene="rain">Pioggia sul vetro</button>
+            <button type="button" class="ambient-chip" data-scene="aero">Pad Frutiger Aero</button>
+          </div>
+          <p class="hint-text">Audio generato localmente nel browser via Web Audio API: nessuna chiave, nessun file esterno.</p>
+        </div>
+
+        <!-- Source 2: Spotify Embed + Optional PKCE Web API -->
+        <div class="source-panel is-hidden" id="panelSpotify">
+          <div class="spotify-embed-row">
+            <input
+              type="text"
+              id="spotifyUrlInput"
+              class="glass-input"
+              placeholder="Incolla un link o URI Spotify (playlist, album, brano)"
+            />
+            <button type="button" class="glass-btn compact" id="loadSpotifyEmbedBtn">Carica</button>
+          </div>
+          <div class="spotify-frame-wrap" id="spotifyFrameWrap">
+            <p class="spotify-empty-msg" id="spotifyEmptyMsg">
+              Incolla sopra il link o l'URI di una playlist, album o brano Spotify e premi <strong>Carica</strong> per aprire il player ufficiale.
+            </p>
+            <iframe
+              id="spotifyIframe"
+              class="is-hidden"
+              title="Spotify Player"
+              width="100%"
+              height="152"
+              frameborder="0"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            ></iframe>
+          </div>
+
+          <!-- Advanced optional OAuth PKCE remote control (collapsed by default, no hardcoded keys) -->
+          <details class="spotify-advanced" id="spotifyAdvanced">
+            <summary>Controllo remoto Play/Stop via API Spotify (avanzato, opzionale)</summary>
+            <div class="advanced-body">
+              <p class="hint-text">
+                L'API di Spotify è <strong>gratuita</strong>, ma Play/Stop remoto su altri dispositivi richiede <strong>Spotify Premium</strong>.
+                Nessuna chiave è presente nel codice: il tuo eventuale Client ID resta solo nel tuo browser.
+              </p>
+              <div class="redirect-info">
+                <span>Redirect URI da aggiungere nella dashboard Spotify:</span>
+                <code id="spotifyRedirectUri"></code>
+              </div>
+              <div class="client-id-row">
+                <input
+                  type="password"
+                  id="spotifyClientId"
+                  class="glass-input"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Incolla qui il tuo Spotify Client ID (opzionale)"
+                />
+                <button type="button" class="icon-pill" id="toggleClientIdBtn" title="Mostra / nascondi Client ID" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <button type="button" class="glass-btn compact" id="spotifyConnectBtn">Collega</button>
+                <button type="button" class="glass-btn compact ghost is-hidden" id="spotifyLogoutBtn">Disconnetti</button>
+              </div>
+              <div class="spotify-api-controls" id="spotifyApiControls">
+                <button type="button" class="glass-btn compact" id="spPrevBtn" disabled>Indietro</button>
+                <button type="button" class="glass-btn compact primary" id="spPlayPauseBtn" disabled>Play / Stop</button>
+                <button type="button" class="glass-btn compact" id="spNextBtn" disabled>Avanti</button>
+                <span class="api-status" id="spotifyApiStatus">Non collegato</span>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Source 3: Local Audio Player -->
+        <div class="source-panel is-hidden" id="panelLocal">
+          <div class="local-top-row">
+            <label class="glass-btn compact file-btn" for="localFileInput">
+              <span>Scegli file audio</span>
+              <input type="file" id="localFileInput" accept="audio/*" multiple hidden />
+            </label>
+            <div class="local-controls">
+              <button type="button" class="icon-pill" id="localPrevBtn" title="Traccia precedente" disabled>&laquo;</button>
+              <button type="button" class="icon-pill" id="localPlayPauseBtn" title="Play / Stop" disabled>&#9654;</button>
+              <button type="button" class="icon-pill" id="localNextBtn" title="Traccia successiva" disabled>&raquo;</button>
+              <label class="toggle-chip compact" for="localLoopToggle">
+                <input type="checkbox" id="localLoopToggle" checked />
+                <span>Loop</span>
+              </label>
+            </div>
+          </div>
+          <div class="local-seek-row">
+            <span id="localCurTime">0:00</span>
+            <input type="range" id="localSeek" min="0" max="100" step="0.1" value="0" disabled />
+            <span id="localDurTime">0:00</span>
+          </div>
+          <ul class="local-playlist" id="localPlaylist">
+            <li class="empty-msg">Carica file MP3, WAV, OGG o M4A dal dispositivo per ascoltarli offline.</li>
+          </ul>
+          <audio id="localAudio" preload="metadata"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subtle shortcut / interaction hint -->
+    <footer class="hint-footer fadeable">
+      Clicca sull'acquario per bollicine &bull; <kbd>Spazio</kbd> Avvia/Pausa &bull; <kbd>R</kbd> Ripristina &bull; <kbd>F</kbd> Schermo intero &bull; <kbd>M</kbd> Musica
+    </footer>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
